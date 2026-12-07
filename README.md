@@ -9,7 +9,7 @@ LeadFlow AI is a multi-tenant SaaS for small agencies to manage sales leads end-
 - **Frontend / app:** Next.js App Router (React 19) with TypeScript strict, Tailwind CSS + shadcn/ui, Recharts, dnd-kit (kanban drag-and-drop).
 - **Database:** PostgreSQL hosted on Neon, accessed via Prisma ORM; multi-tenant schema scoped per organization.
 - **Auth:** Auth.js v5 (credentials provider, bcrypt password hashes, JWT sessions).
-- **AI:** Groq API (`llama-3.3-70b-versatile` by default), called only from server actions; output is re-validated with Zod before use.
+- **AI:** Groq API (`openai/gpt-oss-120b` by default), called only from server actions; output is re-validated with Zod before use.
 - **Tests:** vitest (unit tests + a scripted two-organization tenant-isolation test).
 - **Hosting:** Vercel (app) + Neon (database).
 
@@ -45,7 +45,7 @@ Open http://localhost:3000. The one-click demo sign-in on the login page uses th
 | `DIRECT_URL` | SERVER-ONLY | Unpooled (direct) Neon connection used by the Prisma CLI for migrations and seeding. |
 | `AUTH_SECRET` | SERVER-ONLY | Auth.js JWT signing secret — sessions are useless without it. |
 | `GROQ_API_KEY` | SERVER-ONLY | Groq API key. Read in `src/lib/ai.ts` only; guarded by a `server-only` import so it can never reach the client bundle. |
-| `GROQ_MODEL` | SERVER-ONLY (optional) | Model name override; defaults to `llama-3.3-70b-versatile`. |
+| `GROQ_MODEL` | SERVER-ONLY | Model name; defaults to `openai/gpt-oss-120b`. Groq rotates models — if AI calls return model-not-found/404, check Groq's current model list and update this value. |
 
 Pooled vs direct Neon URLs: the pooled connection (`DATABASE_URL`) is for the running app's query traffic; Prisma migrations need a direct, unpooled connection (`DIRECT_URL`) to take the lock their schema changes require — Neon's pool cannot grant it.
 

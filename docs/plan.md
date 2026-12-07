@@ -3,7 +3,7 @@
 > Provenance note: this is the working plan reconstructed on 2026-12-07 from the project record (requirements breakdown, phase prompt packs, and build history). Planned scope and wording are authoritative; the "Actual date" column is filled by the agent from git history during Phase 9 Task 7.
 
 **Project:** LeadFlow AI — intelligent lead management & follow-up system (multi-tenant SaaS)
-**Stack:** Next.js 15 App Router · TypeScript strict · Tailwind + shadcn/ui · Prisma + PostgreSQL (Neon) · Auth.js v5 · Groq (llama-3.3-70b-versatile) · dnd-kit · Recharts · vitest
+**Stack:** Next.js 15 App Router · TypeScript strict · Tailwind + shadcn/ui · Prisma + PostgreSQL (Neon) · Auth.js v5 · Groq (openai/gpt-oss-120b via `GROQ_MODEL` — originally llama-3.3-70b-versatile; switched 2026-12-07 during acceptance when the old ID 404'd on the production Groq key) · dnd-kit · Recharts · vitest
 **Planned duration:** 18 working days (Phases 0–9)
 
 ## Ground rules (apply to every phase — see AGENTS.md for the full 8 hard rules)
@@ -39,6 +39,7 @@
 | AI invents facts not present in the inquiry | Grounded system prompt, JSON-mode output re-validated as untrusted input, mandatory human approval before a draft is usable | Built & tested |
 | Cross-tenant data leak | `organizationId` scoping on every query, `updateMany`/`deleteMany` with count checks, scripted two-organization isolation test | Built & tested |
 | Groq quota exhaustion or downtime | Friendly error mapping (missing key / 429 / timeout / generic); core lead workflow works without AI | Built |
+| Groq model retirement (models rotate — the original default ID 404'd on the production key during acceptance, 2026-12-07) | Model ID configurable via `GROQ_MODEL` with a current default; graceful degradation keeps the core workflow usable; model-update procedure documented in the handover doc | Built & exercised |
 | Scope creep | Out-of-scope list in the client plan; additions require a signed change request with its own estimate | Enforced via client plan |
 | Dependency security advisories | Security patches applied promptly (cross-spawn, body-parser, Next.js 16.4.x line); advisories blocked behind Prisma 7 (`deepmerge-ts`, `effect`) documented as accepted risk | Ongoing; Dec 15, 2026 Next.js security release booked as follow-up |
 | Vercel / Neon free-tier limits | Usage notes and upgrade path documented in the handover doc | Documented in Phase 9 |
