@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LeadFlow AI
 
-## Getting Started
+## What it is
 
-First, run the development server:
+LeadFlow AI is a multi-tenant SaaS for small agencies to manage sales leads end-to-end: log the lead and its inquiry, move it through a drag-and-drop sales pipeline, and use an AI assistant to summarize the inquiry and draft a reply you approve before use. Follow-up tasks and a dashboard keep you on top of who needs attention. Every organization sees only its own data.
+
+## Stack
+
+- **Frontend / app:** Next.js App Router (React 19) with TypeScript strict, Tailwind CSS + shadcn/ui, Recharts, dnd-kit (kanban drag-and-drop).
+- **Database:** PostgreSQL hosted on Neon, accessed via Prisma ORM; multi-tenant schema scoped per organization.
+- **Auth:** Auth.js v5 (credentials provider, bcrypt password hashes, JWT sessions).
+- **AI:** Groq API (`llama-3.3-70b-versatile` by default), called only from server actions; output is re-validated with Zod before use.
+- **Tests:** vitest (unit tests + a scripted two-organization tenant-isolation test).
+- **Hosting:** Vercel (app) + Neon (database).
+
+## Local setup
+
+Prerequisites: Node.js 20+, a Neon Postgres project (or any Postgres 15+ instance with a pooled and a direct connection string).
 
 ```bash
+# 1. Install dependencies (also runs `prisma generate` via postinstall)
+npm install
+
+# 2. Create your environment file
+copy .env.example .env.local   # Windows; `cp .env.example .env.local` on macOS/Linux
+#    Fill in DATABASE_URL, DIRECT_URL, AUTH_SECRET, GROQ_API_KEY (see table below)
+
+# 3. Apply database migrations (uses DIRECT_URL)
+npx prisma migrate dev
+
+# 4. Seed realistic demo data + a demo account (npx prisma db seed)
+npx prisma db seed
+
+# 5. Start the dev server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The one-click demo sign-in on the login page uses the seeded account `demo@leadflow.ai`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Scope | Purpose |
+|---|---|---|
+| `DATABASE_URL` | SERVER-ONLY | Pooled Neon connection used by the app at runtime (Prisma client). |
+| `DIRECT_URL` | SERVER-ONLY | Unpooled (direct) Neon connection used by the Prisma CLI for migrations and seeding. |
+| `AUTH_SECRET` | SERVER-ONLY | Auth.js JWT signing secret — sessions are useless without it. |
+| `GROQ_API_KEY` | SERVER-ONLY | Groq API key. Read in `src/lib/ai.ts` only; guarded by a `server-only` import so it can never reach the client bundle. |
+| `GROQ_MODEL` | SERVER-ONLY (optional) | Model name override; defaults to `llama-3.3-70b-versatile`. |
 
-## Learn More
+Pooled vs direct Neon URLs: the pooled connection (`DATABASE_URL`) is for the running app's query traffic; Prisma migrations need a direct, unpooled connection (`DIRECT_URL`) to take the lock their schema changes require — Neon's pool cannot grant it.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Script | Command | What it does |
+|---|---|---|
+| `dev` | `next dev` | Start the local dev server (port 3000). |
+| `build` | `next build` | Production build. |
+| `start` | `next start` | Serve the production build locally. |
+| `lint` | `eslint` | Lint the codebase. |
+| `test` | `vitest run` | Run the full test suite (unit + tenant-isolation). |
+| `postinstall` | `prisma generate` | Regenerate the Prisma client after install (runs automatically). |
+| `prisma.seed` | `tsx prisma/seed.ts` | Demo seed script, invoked by `npx prisma db seed`. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+```bash
+npm test
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+53 tests across 7 files: unit tests for validation schemas, tenant-scoped query helpers, and the AI response parser, plus a scripted two-organization **tenant-isolation test** that creates two organizations with their own users and data against the real development database and verifies that every read, update, and delete path is scoped — organization A can never touch organization B's rows. It is self-cleaning (deletes only the two organizations it creates) and never touches the demo organization.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+What it deliberately does **not** cover: no end-to-end browser tests, no CI pipeline, no adversarial-input fuzzing, no security hardening checks like CSP or rate limiting. See [docs/known-limitations.md](docs/known-limitations.md).
+
+## Deployment
+
+Production runs on **Vercel** (app) + **Neon** (PostgreSQL). To deploy:
+
+1. Import the repo in Vercel; the framework preset is Next.js.
+2. Set the environment variables `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `GROQ_API_KEY` in the Vercel project (all server-only; never use `NEXT_PUBLIC_` prefixes).
+3. Database schema changes are applied with `npx prisma migrate deploy` (or `migrate dev` in development) against `DIRECT_URL`.
+4. Optional: `npx prisma db seed` to (re)create the demo organization and its realistic sample data.
+
+The production app serves four security headers from `next.config.ts`: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy` (camera/microphone/geolocation disabled).
+
+## Known limitations
+
+See [docs/known-limitations.md](docs/known-limitations.md) for the full, honest list — UTC day boundaries, no in-app email sending, open registration, deferred post-MVP security work, and AI model limits.
