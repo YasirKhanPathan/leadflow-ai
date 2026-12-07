@@ -20,7 +20,7 @@ Auth.js v5 (Phase 1) · Zod · Groq API server-side only (Phase 4) · Recharts �
 - GIT: small, descriptive commits per logical unit. Never commit .env.
 
 ## Current phase
-Phase 7 — Demo seed + polish.
+Phase 8 — Tests + hardening.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
