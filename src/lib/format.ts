@@ -19,11 +19,11 @@ const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
 
 export function formatCurrency(value: string | number | null): string {
   if (value === null || value === "") {
-    return "—";
+    return "";
   }
   const amount = typeof value === "number" ? value : Number(value);
   if (Number.isNaN(amount)) {
-    return "—";
+    return "";
   }
   return currencyFormatter.format(amount);
 }

@@ -25,7 +25,7 @@ export const leadSchema = z.object({
     z
       .coerce.number("Budget must be a number")
       .min(0, "Budget cannot be negative")
-      .max(999999999999, "Budget is too large")
+      .max(10000000, "Budget is too large")
       .nullable(),
   ),
   source: z.nativeEnum(LeadSource).default(LeadSource.OTHER),

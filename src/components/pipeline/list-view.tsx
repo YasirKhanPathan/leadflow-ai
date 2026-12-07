@@ -81,7 +81,7 @@ export function ListView({ leads }: { leads: PipelineLead[] }) {
               <TableCell className="font-medium">{lead.name}</TableCell>
               <TableCell>{lead.company ?? <Dash />}</TableCell>
               <TableCell className="whitespace-nowrap tabular-nums">
-                {formatCurrency(lead.budget)}
+                {lead.budget ? formatCurrency(lead.budget) : <Dash />}
               </TableCell>
               <TableCell>
                 <Select

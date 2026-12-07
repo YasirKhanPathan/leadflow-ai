@@ -77,7 +77,7 @@ function BoardCard({
         </p>
       ) : null}
       <p className="text-xs tabular-nums text-muted-foreground">
-        {formatCurrency(lead.budget)}
+        {lead.budget ? formatCurrency(lead.budget) : "—"}
       </p>
     </div>
   );
