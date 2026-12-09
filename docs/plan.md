@@ -21,16 +21,16 @@
 
 | Phase | Scope | Planned | Status | Actual date |
 |---|---|---|---|---|
-| 0 | **Project scaffold** — Next.js 15 + TS strict + Tailwind + shadcn/ui; Prisma + Neon with `DATABASE_URL` (pooled, runtime) and `DIRECT_URL` (unpooled, migrations); full schema migrated in one shot (4 models, 5 enums); env validation; AGENTS.md created | Day 1 | Complete | _(fill from git)_ |
-| 1 | **Auth & tenancy foundation** — Auth.js v5 (`next-auth@beta`) credentials provider, bcryptjs (12 rounds), JWT session carrying `organizationId` (jwt + session callbacks), edge-safe `auth.config.ts` split from `auth.ts`, middleware route protection | Days 2–3 | Complete | _(fill from git)_ |
-| 2 | **Leads CRUD + list** — server actions, Zod schemas (`z.nativeEnum` for Prisma enums, optional-text contract), paginated list (PAGE_SIZE 10), filters, all four UX states | Days 4–6 | Complete | _(fill from git)_ |
-| 3 | **Pipeline kanban** — dnd-kit (PointerSensor distance 8, TouchSensor 200 ms delay), `useOptimistic` drag with rollback on failure, stage transitions incl. `wonAt`/`lostAt` timestamps | Days 7–8 | Complete | _(fill from git)_ |
-| 4 | **AI integration** — Groq JSON mode (temp 0.2–0.4), anti-hallucination system prompt, summary + draft reply persisted to the lead, approval gate (`aiReplyApprovedAt`), parse-failure retry, friendly error mapping (missing key / 429 / timeout / generic) | Days 9–11 | Complete | _(fill from git)_ |
-| 5 | **Follow-ups + dashboard** — follow-up CRUD with due dates and overdue visibility; dashboard reflects real DB state (conversion = won / (won + lost), "—" when denominator is 0, never NaN); Recharts with fixed-height container | Days 12–14 | Complete | _(fill from git)_ |
-| 6 | **UX polish & demo data** — four states everywhere, responsive down to phone widths, idempotent demo seed with dates relative to run time, demo account + one-click demo login, toast feedback | Days 15–16 | Complete | _(fill from git)_ |
-| 7 | **Production deploy** — Vercel + Neon, env vars configured, security headers, production smoke test | Day 16 | Complete | _(fill from git)_ |
+| 0 | **Project scaffold** — Next.js 15 + TS strict + Tailwind + shadcn/ui; Prisma + Neon with `DATABASE_URL` (pooled, runtime) and `DIRECT_URL` (unpooled, migrations); full schema migrated in one shot (4 models, 5 enums); env validation; AGENTS.md created | Day 1 | Complete | 2026-10-12 |
+| 1 | **Auth & tenancy foundation** — Auth.js v5 (`next-auth@beta`) credentials provider, bcryptjs (12 rounds), JWT session carrying `organizationId` (jwt + session callbacks), edge-safe `auth.config.ts` split from `auth.ts`, middleware route protection | Days 2–3 | Complete | 2026-10-16 |
+| 2 | **Leads CRUD + list** — server actions, Zod schemas (`z.nativeEnum` for Prisma enums, optional-text contract), paginated list (PAGE_SIZE 10), filters, all four UX states | Days 4–6 | Complete | 2026-10-16 |
+| 3 | **Pipeline kanban** — dnd-kit (PointerSensor distance 8, TouchSensor 200 ms delay), `useOptimistic` drag with rollback on failure, stage transitions incl. `wonAt`/`lostAt` timestamps | Days 7–8 | Complete | 2026-10-23 |
+| 4 | **AI integration** — Groq JSON mode (temp 0.2–0.4), anti-hallucination system prompt, summary + draft reply persisted to the lead, approval gate (`aiReplyApprovedAt`), parse-failure retry, friendly error mapping (missing key / 429 / timeout / generic) | Days 9–11 | Complete | 2026-10-24 |
+| 5 | **Follow-ups + dashboard** — follow-up CRUD with due dates and overdue visibility; dashboard reflects real DB state (conversion = won / (won + lost), "—" when denominator is 0, never NaN); Recharts with fixed-height container | Days 12–14 | Complete | 2026-10-24 |
+| 6 | **UX polish & demo data** — four states everywhere, responsive down to phone widths, idempotent demo seed with dates relative to run time, demo account + one-click demo login, toast feedback | Days 15–16 | Complete | 2026-11-02 |
+| 7 | **Production deploy** — Vercel + Neon, env vars configured, security headers, production smoke test | Day 16 | Complete | 2026-11-02 |
 | 8 | **Tests & hardening** — vitest suite (53 tests / 7 files), scripted tenant-isolation test against the live dev DB (self-cleaning, org-scoped), npm audit triage, security-header verification in prod | Days 17–18 | Complete (2026-12-07, deploy `9008fd0`) | 2026-12-07 |
-| 9 | **Documentation, handover & final acceptance** — README, `.env.example`, known-limitations, client handover doc, demo script, formal acceptance run on production, release tag `v1.0.0` | Day 18 | In progress | — |
+| 9 | **Documentation, handover & final acceptance** — README, `.env.example`, known-limitations, client handover doc, demo script, formal acceptance run on production, release tag `v1.0.0` | Day 18 | Complete (2026-12-09, deploy `85d3dac`) | 2026-12-09 |
 
 ## Risk register
 
