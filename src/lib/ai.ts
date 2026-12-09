@@ -89,6 +89,9 @@ async function completeJson(options: {
         model,
         temperature: options.temperature,
         max_tokens: options.maxTokens,
+        // API contract: messages must contain the word "json" (any casing)
+        // or the API returns 400. Every prompt used with JSON mode must
+        // keep its JSON instruction — see ANALYSIS/DRAFT/SUGGESTION prompts.
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: options.system },
@@ -119,7 +122,7 @@ const DRAFT_SYSTEM_PROMPT = `You draft a reply email for the owner of a small we
 Reply ONLY to what the inquiry says. Reference the specifics (service, budget, timeline) when they are present.
 NEVER invent prices, dates, availability, commitments, team members, portfolio items, or guarantees.
 Where the owner must supply information (exact quote, start date, questions), write a placeholder in [square brackets].
-Warm, professional, under 180 words. Greet by name if known. No signature. Output ONLY: { reply: string }`;
+Warm, professional, under 180 words. Greet by name if known. No signature. Respond only with a valid JSON object: { reply: string }`;
 
 async function parseWithRetry<T>(
   options: {
@@ -175,7 +178,7 @@ export async function draftReply(lead: {
   );
 }
 
-const SUGGESTION_SYSTEM_PROMPT = `You draft a short follow-up message for the owner of a small web development agency to share with a lead. Use ONLY facts in the provided lead data and inquiry. NEVER invent prices, dates, availability, or commitments. Placeholders in [square brackets] where the owner must fill in. Warm, professional, under 120 words. Output ONLY { message: string }.`;
+const SUGGESTION_SYSTEM_PROMPT = `You draft a short follow-up message for the owner of a small web development agency to share with a lead. Use ONLY facts in the provided lead data and inquiry. NEVER invent prices, dates, availability, or commitments. Placeholders in [square brackets] where the owner must fill in. Warm, professional, under 120 words. Respond only with a valid JSON object: { message: string }.`;
 
 export async function suggestFollowUpMessage(lead: {
   name: string;
