@@ -2,7 +2,7 @@
 
 **Run dates:** initial run 2026-12-07; fixes + retest + remaining criteria 2026-12-09
 **App:** <https://leadflow-ai-gamma-rouge.vercel.app>
-**Deployed commit:** `85d3dac` (= `main` HEAD at release)
+**Deployed app commit at the acceptance runs:** `85d3dac` (last app-code commit; the release tag `v1.0.0` sits on `main` HEAD after this report was committed, a docs-only delta over `85d3dac`)
 **Framework:** Next.js 16.4.6
 **Accounts used:** throwaway organization `Throwaway Org 20261207` (`accept20261207@example.com`, registered for this acceptance, data cleaned up afterwards) and the demo organization (`demo@leadflow.ai`)
 **Checklist source:** [client-plan.md](client-plan.md) — "How we both know it's done"; one row per item, word-for-word
