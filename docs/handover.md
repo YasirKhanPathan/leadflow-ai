@@ -59,6 +59,12 @@ Everything below was delivered. Checked against the client plan's "What's includ
 
 **When the AI errors:** if Groq is down or your quota runs out, the AI button shows a friendly error (missing key / quota limit / timeout / general) and nothing else in the app is affected — leads, pipeline, follow-ups, and the dashboard all work without AI. Top up or fix the key and it recovers on the next click.
 
+**If the AI suddenly errors (model rotation):** Groq retires model IDs from time to time — when that happens the AI button starts showing errors even though the key and quota are fine. This actually happened to us during acceptance (2026-12-07: our original default model ID started returning 404). The fix takes minutes and needs no code or database changes:
+
+1. Check Groq's current model list and deprecation notes at <https://console.groq.com/docs/deprecations> and pick a currently active model.
+2. Set (or update) the `GROQ_MODEL` environment variable in the Vercel project — both Production and Preview — to the new model ID (the app ships with `openai/gpt-oss-120b` as its default, which was current at release).
+3. Redeploy. The app recovers on the next click; until then it degrades gracefully (friendly "AI unavailable" message, everything else fully functional).
+
 **Restoring demo data:** the demo data can be re-created at any time by re-running the seed (`npx prisma db seed`). It rebuilds the demo organization's 24 leads and 12 follow-ups and never touches any other organization's rows.
 
 **Backups:** Neon manages its own backups, point-in-time restore, and PITR window depending on your plan — use Neon's built-in restore features for recovery. We do not run a separate backup pipeline; check Neon's current limits for your plan tier if you need a longer retention window.

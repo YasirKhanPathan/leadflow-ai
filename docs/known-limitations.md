@@ -60,6 +60,7 @@ Both advisories live in Prisma's transitive dependencies (`deepmerge-ts`, `effec
 ## AI assistant limits
 
 - **Single-turn drafts.** The AI analyzes the inquiry once and produces a summary + draft reply; there is no conversation history or follow-up turns with the model.
+- **Hosted third-party model can be retired by Groq.** Model IDs are subject to Groq's deprecation cycle (e.g. `llama-3.3-70b-versatile`, our original default, was retired 2026-08-16, which is why the app now ships `openai/gpt-oss-120b`). Until the `GROQ_MODEL` environment variable is updated to a current ID, the app degrades gracefully (friendly "AI unavailable" error; the whole non-AI workflow stays usable) — the model is swappable via `GROQ_MODEL` with no code change; procedure in [handover.md](handover.md).
 - **Grounded only in the inquiry text.** The system prompt forbids stating facts not present in the inquiry, and the output is re-validated with Zod as untrusted input — unknown fields come back as `null`. The model can still be *incomplete* (miss something it did not surface); a human reviews every draft before use.
 - **English-centric.** Prompts and expected quality are tuned for English-language inquiries; results on other languages are best-effort and unreviewed.
 - **Human approval is mandatory.** A draft is only usable after explicit approval (`aiReplyApprovedAt`); nothing is sent automatically.
