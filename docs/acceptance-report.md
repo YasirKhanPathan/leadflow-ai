@@ -66,7 +66,7 @@
 
 - **Demo lead restored:** Liam Brooks's 9 `ai*` fields (summary, service, budget, timeline, priority, reason, draft, analyzed/approved timestamps) were nulled by a one-off local Prisma script (`DATABASE_URL` from the dev `.env`, never committed); script deleted after the run. His lead page now shows the pristine empty AI panel ("Analyze with AI" / "Draft reply" / "No draft yet").
 - **Throwaway data deleted:** the "Acceptance overdue follow-up" follow-up and "Acme Test Lead" were removed through the app's own UI (delete lead, cascade confirmed in the schema: `FollowUp.lead onDelete: Cascade`). Throwaway org now shows 0 leads and no follow-up badge.
-- **Remaining footprint:** the throwaway *organization and user rows* remain in the database (deleting them requires direct DB access; the UI is all we have for prod). They contain zero leads, zero follow-ups, and no AI output — inert. A one-off local script can purge them on approval.
+- **Remaining footprint — resolved 2026-12-09:** the throwaway *organization and user rows* were purged from the production database by a one-off local Prisma script (dry-run first: listed all orgs, asserted the throwaway org had 0 leads / 0 follow-ups, deleted its user row, then the org row; script never committed, deleted after the run). Two earlier Phase-7 smoke-test orgs ("Control Agency", "Fresh Agency" — test email addresses, created 2026-11-02) were found during the dry run and explicitly **kept**: they predate this acceptance and are not throwaway data from it.
 - **Demo data pristine:** 24 leads / 10 overdue / 0 due today, badge "Follow-ups 10" — verified after every mutation in this report.
 
 ## Notes (honesty items)
