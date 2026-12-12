@@ -11,7 +11,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export type DashboardKpis = {
   totalLeads: number;
   newInRange: number;
+  newInRangePrev: number;
   wonInRange: number;
+  wonInRangePrev: number;
   conversionRate: number | null;
   overdueFollowUps: number;
   dueTodayFollowUps: number;
@@ -48,10 +50,17 @@ export async function getDashboardData(options: {
 }): Promise<DashboardData> {
   const { organizationId, from, to } = options;
 
+  // Previous period of equal length, for KPI trend deltas
+  const rangeMs = to.getTime() - from.getTime();
+  const prevFrom = new Date(from.getTime() - rangeMs);
+  const prevTo = new Date(from.getTime() - 1);
+
   const [
     totalLeads,
     newInRange,
+    newInRangePrev,
     wonInRange,
+    wonInRangePrev,
     wonAll,
     lostAll,
     leadsInRange,
@@ -64,7 +73,17 @@ export async function getDashboardData(options: {
       where: { organizationId, createdAt: { gte: from, lte: to } },
     }),
     prisma.lead.count({
+      where: { organizationId, createdAt: { gte: prevFrom, lte: prevTo } },
+    }),
+    prisma.lead.count({
       where: { organizationId, status: "WON", wonAt: { gte: from, lte: to } },
+    }),
+    prisma.lead.count({
+      where: {
+        organizationId,
+        status: "WON",
+        wonAt: { gte: prevFrom, lte: prevTo },
+      },
     }),
     prisma.lead.count({ where: { organizationId, status: "WON" } }),
     prisma.lead.count({ where: { organizationId, status: "LOST" } }),
@@ -144,7 +163,9 @@ export async function getDashboardData(options: {
     kpis: {
       totalLeads,
       newInRange,
+      newInRangePrev,
       wonInRange,
+      wonInRangePrev,
       conversionRate,
       overdueFollowUps: followUpCounts.overdue,
       dueTodayFollowUps: followUpCounts.today,

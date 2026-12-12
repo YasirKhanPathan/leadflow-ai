@@ -1,12 +1,32 @@
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarClock,
+  Minus,
+  Percent,
+  Trophy,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { requireAuth } from "@/lib/auth";
+import { buttonVariants } from "@/components/ui/button";
 import { getDashboardData } from "@/lib/queries/dashboard";
 import { prisma } from "@/lib/prisma";
+import { cn } from "@/lib/utils";
 import {
   dashboardRangeSchema,
   resolveDashboardRange,
 } from "@/lib/validations/dashboard";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { RangeControl } from "@/components/dashboard/range-control";
 import { LeadsOverTimeChart } from "@/components/dashboard/leads-over-time-chart";
 import { PipelineChart } from "@/components/dashboard/pipeline-chart";
@@ -18,15 +38,45 @@ function formatConversion(rate: number | null): string {
   return `${Math.round(rate * 100)}%`;
 }
 
+type Delta = { current: number; previous: number };
+
+function DeltaChip({ delta }: { delta: Delta }) {
+  const { current, previous } = delta;
+  const diff = current - previous;
+  const direction = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+  const Icon =
+    direction === "up" ? ArrowUpRight : direction === "down" ? ArrowDownRight : Minus;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+        direction === "up" &&
+          "bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-400",
+        direction === "down" &&
+          "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400",
+        direction === "flat" && "bg-muted text-muted-foreground",
+      )}
+    >
+      <Icon className="h-3 w-3" />
+      {diff > 0 ? `+${diff}` : diff < 0 ? diff : "0"}
+      <span className="font-normal opacity-70">vs prev</span>
+    </span>
+  );
+}
+
 function KpiCard({
   title,
   value,
   sublabel,
+  icon: Icon,
+  delta,
   href,
 }: {
   title: string;
   value: string;
   sublabel: string;
+  icon?: LucideIcon;
+  delta?: Delta;
   href?: string;
 }) {
   const body = (
@@ -35,9 +85,19 @@ function KpiCard({
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {title}
         </CardTitle>
+        {Icon ? (
+          <CardAction>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <Icon className="h-4 w-4" />
+            </span>
+          </CardAction>
+        ) : null}
       </CardHeader>
       <CardContent>
-        <p className="text-3xl font-semibold tracking-tight">{value}</p>
+        <div className="flex items-baseline gap-2">
+          <p className="text-3xl font-semibold tracking-tight">{value}</p>
+          {delta ? <DeltaChip delta={delta} /> : null}
+        </div>
         <p className="mt-1 text-xs text-muted-foreground">{sublabel}</p>
       </CardContent>
     </>
@@ -45,7 +105,7 @@ function KpiCard({
   if (href) {
     return (
       <Link href={href} className="block">
-        <Card className="transition-colors hover:bg-muted/50">{body}</Card>
+        <Card className="transition-colors hover:bg-muted/40">{body}</Card>
       </Link>
     );
   }
@@ -102,33 +162,41 @@ export default async function DashboardPage({
           title="Total leads"
           value={String(kpis.totalLeads)}
           sublabel="All time"
+          icon={Users}
           href="/leads"
         />
         <KpiCard
           title="New leads"
           value={String(kpis.newInRange)}
           sublabel="In range"
+          icon={UserPlus}
+          delta={{ current: kpis.newInRange, previous: kpis.newInRangePrev }}
         />
         <KpiCard
           title="Won"
           value={String(kpis.wonInRange)}
           sublabel="In range"
+          icon={Trophy}
+          delta={{ current: kpis.wonInRange, previous: kpis.wonInRangePrev }}
         />
         <KpiCard
           title="Conversion rate"
           value={formatConversion(kpis.conversionRate)}
-          sublabel="Won / (Won + Lost) — current"
+          sublabel="Won / (Won + Lost) — all time"
+          icon={Percent}
         />
         <KpiCard
           title="Overdue follow-ups"
           value={String(kpis.overdueFollowUps)}
           sublabel="Current"
+          icon={AlertTriangle}
           href="/follow-ups?tab=overdue"
         />
         <KpiCard
           title="Due today"
           value={String(kpis.dueTodayFollowUps)}
           sublabel="Current"
+          icon={CalendarClock}
           href="/follow-ups?tab=today"
         />
       </div>
@@ -143,7 +211,10 @@ export default async function DashboardPage({
             </p>
             <Link
               href="/leads"
-              className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+              className={cn(
+                buttonVariants({ variant: "default", size: "default" }),
+                "mt-4",
+              )}
             >
               Add your first lead
             </Link>
