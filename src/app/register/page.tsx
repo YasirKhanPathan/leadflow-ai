@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,8 +21,8 @@ export default function RegisterPage() {
   const [state, formAction, pending] = useActionState(register, initialState);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 font-sans dark:bg-black">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card>
         <CardHeader>
           <CardTitle>Create account</CardTitle>
           <CardDescription>Set up your agency workspace</CardDescription>
@@ -88,6 +89,6 @@ export default function RegisterPage() {
           </p>
         </CardContent>
       </Card>
-    </main>
+    </AuthShell>
   );
 }

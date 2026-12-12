@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -5,9 +6,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { cn } from "@/lib/utils";
+import { BrandLogo } from "@/components/brand";
+import { ArrowRight } from "lucide-react";
 
 async function DatabaseStatus() {
   await connection();
@@ -22,7 +27,7 @@ async function DatabaseStatus() {
   return (
     <p
       className={`text-sm font-medium ${
-        connected ? "text-green-600" : "text-red-600"
+        connected ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
       }`}
     >
       {connected ? "Database: connected" : "Database: error"}
@@ -40,18 +45,41 @@ function DatabaseStatusFallback() {
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 font-sans dark:bg-black">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 font-sans">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl">LeadFlow AI</CardTitle>
+          <div className="flex items-center gap-2">
+            <BrandLogo />
+            <CardTitle className="text-2xl">LeadFlow AI</CardTitle>
+          </div>
           <CardDescription>
             Smart lead management &amp; follow-up for agencies
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Suspense fallback={<DatabaseStatusFallback />}>
-            <DatabaseStatus />
-          </Suspense>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col gap-3">
+            <Link
+              href="/login"
+              className={cn(buttonVariants({ variant: "default" }), "w-full")}
+            >
+              Sign in
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/register"
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "w-full",
+              )}
+            >
+              Create account
+            </Link>
+          </div>
+          <div className="border-t pt-4">
+            <Suspense fallback={<DatabaseStatusFallback />}>
+              <DatabaseStatus />
+            </Suspense>
+          </div>
         </CardContent>
       </Card>
     </main>

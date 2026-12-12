@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
+import { Sparkles } from "lucide-react";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,8 +22,8 @@ export default function LoginPage() {
   const [state, formAction, pending] = useActionState(login, initialState);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 font-sans dark:bg-black">
-      <Card className="w-full max-w-md">
+    <AuthShell>
+      <Card>
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
           <CardDescription>Sign in to your LeadFlow AI workspace</CardDescription>
@@ -71,7 +73,10 @@ export default function LoginPage() {
           </p>
 
           <div className="mt-6 rounded-lg border border-dashed p-4">
-            <p className="text-sm font-medium">Just exploring?</p>
+            <p className="flex items-center gap-1.5 text-sm font-medium">
+              <Sparkles className="h-3.5 w-3.5" />
+              Just exploring?
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">
               Try the demo workspace — it comes pre-loaded with sample leads and
               follow-ups.
@@ -94,6 +99,6 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
-    </main>
+    </AuthShell>
   );
 }
