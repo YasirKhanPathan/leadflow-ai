@@ -10,8 +10,10 @@ import {
   approveAiReply,
   draftReply,
   saveAiDraft,
+  sendReply,
   setLeadPriority,
   type AnalysisResult,
+  type SendReplyState,
 } from "@/lib/actions/ai";
 import { priorityStyle } from "@/lib/labels";
 import type { Priority } from "@prisma/client";
@@ -63,11 +65,13 @@ function AnalysisField({
 
 export function AiPanel({
   leadId,
+  leadEmail,
   initialAnalysis,
   initialDraft,
   initialApprovedAt,
 }: {
   leadId: string;
+  leadEmail: string;
   initialAnalysis: AnalysisResult | null;
   initialDraft: string | null;
   initialApprovedAt: string | null;
@@ -85,6 +89,7 @@ export function AiPanel({
   const [isSaving, startSaveTransition] = useTransition();
   const [isApproving, startApproveTransition] = useTransition();
   const [isApplying, startApplyTransition] = useTransition();
+  const [isSending, startSendTransition] = useTransition();
 
   function handleAnalyze() {
     startAnalyzeTransition(async () => {
@@ -156,6 +161,24 @@ export function AiPanel({
         return;
       }
       toast.success("Priority updated");
+    });
+  }
+
+  function handleSend() {
+    if (!approvedAt) {
+      toast.error("Approve the draft before sending");
+      return;
+    }
+    startSendTransition(async () => {
+      const result = await sendReply(leadId, leadEmail, `Re: Your inquiry`, draft);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      if (result.success) {
+        setApprovedAt(new Date().toISOString());
+        toast.success("Reply sent");
+      }
     });
   }
 
@@ -283,6 +306,15 @@ export function AiPanel({
                     ? "Approved"
                     : "Mark as approved"}
               </Button>
+              {approvedAt && !isSending && (
+                <Button
+                  size="sm"
+                  onClick={handleSend}
+                  disabled={isSending}
+                >
+                  {isSending ? "Sending…" : "Send reply"}
+                </Button>
+              )}
             </div>
           </div>
         ) : (

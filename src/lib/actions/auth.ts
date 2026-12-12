@@ -6,9 +6,17 @@ import bcrypt from "bcryptjs";
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { loginSchema, registerSchema } from "@/lib/validations/auth";
+import { requireAuth } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 export type AuthState = {
   error: string | null;
+};
+
+export type UserSettingsState = {
+  error?: string;
+  success?: boolean;
 };
 
 export async function register(
@@ -103,4 +111,27 @@ export async function login(
 
 export async function logout() {
   await signOut({ redirectTo: "/login" });
+}
+
+const updateUserSettingsSchema = z.object({
+  autoSend: z.boolean(),
+});
+
+export async function updateUserSettings(
+  input: { autoSend: boolean },
+): Promise<UserSettingsState> {
+  const user = await requireAuth();
+
+  const parsed = updateUserSettingsSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "Invalid input" };
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { autoSend: parsed.data.autoSend },
+  });
+
+  revalidatePath("/dashboard");
+  return { success: true };
 }

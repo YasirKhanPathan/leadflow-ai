@@ -5,6 +5,7 @@ declare module "next-auth" {
     user: {
       id: string;
       organizationId: string;
+      autoSend: boolean;
     } & NonNullable<DefaultSession["user"]>;
   }
 }
@@ -13,5 +14,6 @@ declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     organizationId: string;
+    autoSend: boolean;
   }
 }

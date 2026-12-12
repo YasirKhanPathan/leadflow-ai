@@ -7,11 +7,18 @@ import { AiError, analyzeInquiry, draftReply as draftReplyAi } from "@/lib/ai";
 import { requireAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveAiDraftSchema } from "@/lib/validations/ai";
+import { sendEmail, isResendConfigured } from "@/lib/resend";
 
 const idSchema = z.string().min(1);
 
 export type AiActionState = {
   error?: string;
+};
+
+export type SendReplyState = {
+  error?: string;
+  success?: boolean;
+  sentAt?: string;
 };
 
 export type AnalysisResult = {
@@ -213,4 +220,82 @@ export async function setLeadPriority(
   revalidatePath("/leads");
   revalidatePath("/pipeline");
   return {};
+}
+
+const sendReplySchema = z.object({
+  id: z.string().min(1),
+  to: z.email(),
+  subject: z.string().min(1).max(200),
+  body: z.string().min(1).max(50000),
+});
+
+export async function sendReply(
+  id: string,
+  to: string,
+  subject: string,
+  body: string,
+): Promise<SendReplyState> {
+  const user = await requireAuth();
+
+  const parsed = sendReplySchema.safeParse({ id, to, subject, body });
+  if (!parsed.success) {
+    return { error: "Invalid input" };
+  }
+
+  const lead = await prisma.lead.findFirst({
+    where: { id: parsed.data.id, organizationId: user.organizationId },
+    select: { email: true, name: true },
+  });
+  if (!lead) {
+    return { error: "Lead not found" };
+  }
+  if (lead.email.toLowerCase() !== parsed.data.to.toLowerCase()) {
+    return { error: "Recipient email does not match lead" };
+  }
+
+  const configured = isResendConfigured();
+  if (!configured) {
+    return { error: "Email sending is not configured — set RESEND_API_KEY and RESEND_FROM in environment" };
+  }
+
+  let sendResult;
+  try {
+    sendResult = await sendEmail({
+      to: parsed.data.to,
+      subject: parsed.data.subject,
+      text: parsed.data.body,
+      html: parsed.data.body.replace(/\n/g, "<br>"),
+    });
+  } catch (error) {
+    return { error: "Failed to send email" };
+  }
+
+  if (!sendResult.success) {
+    return { error: sendResult.error ?? "Failed to send email" };
+  }
+
+  await prisma.sentEmail.create({
+    data: {
+      organizationId: user.organizationId,
+      leadId: parsed.data.id,
+      to: parsed.data.to,
+      subject: parsed.data.subject,
+      bodyExcerpt: parsed.data.body.slice(0, 200),
+      providerId: sendResult.providerId ?? "unknown",
+      sentAt: new Date(),
+      trigger: "MANUAL",
+    },
+  });
+
+  await prisma.lead.updateMany({
+    where: { id: parsed.data.id, organizationId: user.organizationId },
+    data: { status: "CONTACTED", ...(await import("@/lib/lead-status")).statusTimestamps("CONTACTED") },
+  });
+
+  revalidatePath(`/leads/${parsed.data.id}`);
+  revalidatePath("/leads");
+  revalidatePath("/pipeline");
+  revalidatePath("/follow-ups");
+
+  return { success: true, sentAt: new Date().toISOString() };
 }

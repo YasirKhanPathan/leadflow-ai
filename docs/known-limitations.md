@@ -6,9 +6,18 @@ Honest, itemized list of what this version deliberately does not do or where it 
 
 Overdue detection and dashboard day-bucketing (activity chart, "last N days" ranges) use **UTC** midnight, not the user's local timezone. A follow-up due at 09:00 local time in UTC+8 is "due today" from UTC midnight onward, which can look a day early/late to users far from UTC. This matches the app's current behavior across all views.
 
-## "Sending" a reply = manual copy, no real email
+## "Sending" a reply — now supported via Resend (Phase 10)
 
-Per the client plan, the AI produces a draft reply that a human reviews and approves. "Sending" means the user **copies the approved text into their own email client**. The app does not send email, connect to mail providers, or log send events. This is a deliberate MVP boundary, not a bug.
+As of Phase 10, the app supports **real email sending** via Resend:
+
+- After approving a draft, the user clicks **Send reply** to send the email from the app.
+- A `SentEmail` record is created (organization-scoped, linked to lead/follow-up) with provider message ID, sentAt, and body excerpt.
+- Optional `autoSend` toggle (per user, default OFF): when enabled, approved drafts are sent automatically without the manual click.
+- Inbound email webhook (`/api/inbound`) receives forwarded emails from Resend, creates/updates leads with AI extraction, and optionally auto-replies if `autoSend` is enabled.
+
+Configuration requires: `RESEND_API_KEY`, `RESEND_FROM` (verified sender domain), and `INBOUND_TARGET_EMAIL` (the email address that receives forwarded inbound mail).
+
+The original "copy to clipboard" workflow still works if email is not configured.
 
 ## Registration is open — client decision
 
@@ -76,4 +85,4 @@ Lead lists show **10 rows per page** (`PAGE_SIZE = 10` in `src/lib/queries/leads
 
 ## Roadmap (out of scope for this version — not "coming soon")
 
-These items exist in the client plan's out-of-scope list and would be scoped as separate change requests if wanted: real email sending from the app, website contact-form lead capture, team seats / member accounts, CSV import/export. The deferred security items above (E2E, CI, CSP, rate limiting, fuzzing, Prisma 7 upgrade, Next.js 16.5.x patch) are engineering follow-ups, not client-facing features.
+These items exist in the client plan's out-of-scope list and would be scoped as separate change requests if wanted: **real email sending from the app (now implemented in Phase 10)**, website contact-form lead capture, team seats / member accounts, CSV import/export. The deferred security items above (E2E, CI, CSP, rate limiting, fuzzing, Prisma 7 upgrade, Next.js 16.5.x patch) are engineering follow-ups, not client-facing features.

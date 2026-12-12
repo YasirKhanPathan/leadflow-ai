@@ -128,6 +128,7 @@ export default async function LeadDetailPage({
 
       <AiPanel
         leadId={lead.id}
+        leadEmail={lead.email}
         initialAnalysis={
           lead.aiAnalyzedAt && lead.aiSummary
             ? {

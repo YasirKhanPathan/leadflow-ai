@@ -4,6 +4,8 @@
 
 LeadFlow AI is a multi-tenant SaaS for small agencies to manage sales leads end-to-end: log the lead and its inquiry, move it through a drag-and-drop sales pipeline, and use an AI assistant to summarize the inquiry and draft a reply you approve before use. Follow-up tasks and a dashboard keep you on top of who needs attention. Every organization sees only its own data.
 
+**Phase 10 adds:** one-click "Approve & Send" for AI-drafted replies (via Resend), an optional `autoSend` toggle for fully automatic replies, and an inbound email webhook (`/api/inbound`) that auto-creates leads from forwarded emails with AI extraction and optional auto-reply.
+
 ## Stack
 
 - **Frontend / app:** Next.js App Router (React 19) with TypeScript strict, Tailwind CSS + shadcn/ui, Recharts, dnd-kit (kanban drag-and-drop).
@@ -46,6 +48,9 @@ Open http://localhost:3000. The one-click demo sign-in on the login page uses th
 | `AUTH_SECRET` | SERVER-ONLY | Auth.js JWT signing secret — sessions are useless without it. |
 | `GROQ_API_KEY` | SERVER-ONLY | Groq API key. Read in `src/lib/ai.ts` only; guarded by a `server-only` import so it can never reach the client bundle. |
 | `GROQ_MODEL` | SERVER-ONLY | Model name; defaults to `openai/gpt-oss-120b`. Groq rotates models — if AI calls return model-not-found/404, check Groq's current model list and update this value. |
+| `RESEND_API_KEY` | SERVER-ONLY | Resend API key for sending emails. Get from https://resend.com/api-keys. |
+| `RESEND_FROM` | SERVER-ONLY | Verified sender address for outbound emails (e.g., `LeadFlow AI <noreply@yourdomain.com>`). Must be a domain verified in Resend. |
+| `INBOUND_TARGET_EMAIL` | SERVER-ONLY | Inbound email forwarding target. When using Resend email forwarding, forward incoming emails to this address, which maps to a user in your org. That user's organization receives the leads. |
 
 Pooled vs direct Neon URLs: the pooled connection (`DATABASE_URL`) is for the running app's query traffic; Prisma migrations need a direct, unpooled connection (`DIRECT_URL`) to take the lock their schema changes require — Neon's pool cannot grant it.
 

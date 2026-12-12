@@ -10,5 +10,6 @@ export function statusTimestamps(status: LeadStatus): {
   if (status === "LOST") {
     return { wonAt: null, lostAt: new Date() };
   }
+  // CONTACTED, NEW, QUALIFIED, PROPOSAL_SENT — no special timestamps
   return { wonAt: null, lostAt: null };
 }

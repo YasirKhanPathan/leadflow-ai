@@ -11,6 +11,7 @@ import { RangeControl } from "@/components/dashboard/range-control";
 import { LeadsOverTimeChart } from "@/components/dashboard/leads-over-time-chart";
 import { PipelineChart } from "@/components/dashboard/pipeline-chart";
 import { SourceChart } from "@/components/dashboard/source-chart";
+import { SettingsCard } from "@/components/dashboard/settings-card";
 
 function formatConversion(rate: number | null): string {
   if (rate === null) return "—";
@@ -149,34 +150,37 @@ export default async function DashboardPage({
           </CardContent>
         </Card>
       ) : (
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Leads over time</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <LeadsOverTimeChart data={data.leadsOverTime} />
-            </CardContent>
-          </Card>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <>
+          <SettingsCard userEmail={user.email ?? ""} autoSend={user.autoSend ?? false} />
+          <div className="flex flex-col gap-6">
             <Card>
               <CardHeader>
-                <CardTitle>Pipeline</CardTitle>
+                <CardTitle>Leads over time</CardTitle>
               </CardHeader>
               <CardContent>
-                <PipelineChart data={data.pipeline} />
+                <LeadsOverTimeChart data={data.leadsOverTime} />
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Sources</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <SourceChart data={data.sources} />
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Pipeline</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <PipelineChart data={data.pipeline} />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Sources</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <SourceChart data={data.sources} />
+                </CardContent>
+              </Card>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

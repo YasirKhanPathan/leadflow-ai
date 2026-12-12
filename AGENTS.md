@@ -5,7 +5,8 @@ Multi-tenant SaaS for small agencies: lead management + AI assistant. Built in p
 
 ## Stack (do not change without asking)
 Next.js App Router + TypeScript strict + Tailwind + shadcn/ui · PostgreSQL (Neon) + Prisma ·
-Auth.js v5 (Phase 1) · Zod · Groq API server-side only (Phase 4) · Recharts · dnd-kit · Vercel.
+Auth.js v5 (Phase 1) · Zod · Groq API server-side only (Phase 4) · Recharts · dnd-kit · Vercel ·
+Resend API (Phase 10, server-side only).
 
 ## Hard rules
 - TENANCY: every DB query MUST be scoped by organizationId. Every server action must call
@@ -20,9 +21,10 @@ Auth.js v5 (Phase 1) · Zod · Groq API server-side only (Phase 4) · Recharts �
 - GIT: small, descriptive commits per logical unit. Never commit .env.
 
 ## Current phase
-Phase 9 — Documentation, Handover & Final Acceptance.
-Hard rules unchanged. Code changes in this phase are limited to docs/, README,
-.env.example, and release tooling.
+Phase 10 — Email: Send + Inbound (Resend).
+Hard rules unchanged. Scope: outbound send with one-click approve-and-send + optional
+autoSend toggle (default OFF), inbound via Resend email forwarding webhook that
+auto-creates AI-extracted leads, optional auto-reply. Server actions only.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
