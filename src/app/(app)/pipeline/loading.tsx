@@ -4,7 +4,7 @@ const STAGES = ["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL_SENT", "WON", "LOST"]
 
 export default function PipelineLoading() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex animate-fade-in-up flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-7 w-24" />
         <Skeleton className="h-9 w-36" />

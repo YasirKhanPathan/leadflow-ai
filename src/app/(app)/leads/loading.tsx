@@ -13,7 +13,7 @@ const ROWS = 5;
 
 export default function LeadsLoading() {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex animate-fade-in-up flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-8 w-24" />

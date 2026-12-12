@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { updateLeadStatus } from "@/lib/actions/leads";
 import { formatCurrency } from "@/lib/format";
 import {
+  CHART_COLORS,
   LEAD_STATUSES,
   leadStatusStyle,
   priorityStyle,
@@ -53,10 +54,10 @@ function BoardCard({
       {...attributes}
       {...listeners}
       className={cn(
-        "space-y-1.5 rounded-lg border bg-background p-3 shadow-sm",
+        "space-y-1.5 rounded-lg border bg-background p-3 shadow-sm transition-[box-shadow]",
         !overlay && "cursor-grab active:cursor-grabbing",
         overlay && "shadow-lg ring-1 ring-ring/20",
-        pending && "animate-pulse opacity-60",
+        pending && "animate-pulse ring-2 ring-inset ring-primary/40 opacity-60",
         className,
       )}
     >
@@ -126,7 +127,10 @@ function Column({
 
   return (
     <section className="flex w-[260px] min-w-[260px] shrink-0 flex-col gap-3">
-      <header className="space-y-1 rounded-lg border bg-muted/40 px-3 py-2">
+      <header
+        className="space-y-1 rounded-lg border border-t-2 bg-muted/40 px-3 py-2"
+        style={{ borderTopColor: CHART_COLORS[stage] }}
+      >
         <div className="flex items-center justify-between gap-2">
           <Badge variant={style.variant} className={style.className}>
             {style.label}
@@ -143,7 +147,7 @@ function Column({
         ref={setNodeRef}
         className={cn(
           "flex flex-1 flex-col gap-2 rounded-lg p-1 transition-colors",
-          isOver && "bg-primary/5",
+          isOver && "bg-primary/10 ring-1 ring-inset ring-primary/40",
         )}
       >
         {leads.length === 0 ? (
@@ -224,6 +228,8 @@ export function BoardView({ leads }: { leads: PipelineLead[] }) {
         });
         if (result.error) {
           toast.error(result.error);
+        } else {
+          toast.success(`Moved to ${leadStatusStyle[nextStatus].label}`);
         }
       } catch {
         toast.error("Something went wrong. Please try again.");

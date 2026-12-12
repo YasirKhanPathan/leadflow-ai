@@ -54,6 +54,10 @@ export function ListView({ leads }: { leads: PipelineLead[] }) {
         const result = await updateLeadStatus({ id, status });
         if (result.error) {
           toast.error(result.error);
+        } else {
+          toast.success(
+            `Status updated to ${leadStatusStyle[status].label}`,
+          );
         }
       } catch {
         toast.error("Something went wrong. Please try again.");

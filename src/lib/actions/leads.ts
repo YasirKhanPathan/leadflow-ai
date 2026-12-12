@@ -164,3 +164,50 @@ export async function updateLeadStatus(input: {
   revalidatePath(`/leads/${parsed.data.id}`);
   return {};
 }
+
+const leadSearchSchema = z.object({
+  q: z.string().trim().min(2).max(100),
+  limit: z.number().int().min(1).max(25).default(10),
+});
+
+export type LeadSearchResult = {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  status: LeadStatus;
+};
+
+export async function searchLeads(input: {
+  q: string;
+  limit?: number;
+}): Promise<LeadSearchResult[]> {
+  const user = await requireAuth();
+
+  const parsed = leadSearchSchema.safeParse(input);
+  if (!parsed.success) {
+    return [];
+  }
+
+  const leads = await prisma.lead.findMany({
+    where: {
+      organizationId: user.organizationId,
+      OR: [
+        { name: { contains: parsed.data.q, mode: "insensitive" } },
+        { email: { contains: parsed.data.q, mode: "insensitive" } },
+        { company: { contains: parsed.data.q, mode: "insensitive" } },
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+    take: parsed.data.limit,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      company: true,
+      status: true,
+    },
+  });
+
+  return leads;
+}

@@ -8,10 +8,12 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Search,
   Users,
   type LucideIcon,
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand";
+import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { logout } from "@/lib/actions/auth";
 import { cn } from "@/lib/utils";
@@ -41,6 +43,13 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const paletteHint =
+    typeof navigator !== "undefined" &&
+    /Mac|iPhone|iPad/i.test(navigator.platform ?? "")
+      ? "⌘K"
+      : "Ctrl K";
 
   const navItems: NavItem[] = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -105,6 +114,15 @@ export function AppSidebar({
           variant="ghost"
           size="icon"
           className="h-9 w-9"
+          aria-label="Open search"
+          onClick={() => setPaletteOpen(true)}
+        >
+          <Search className="h-5 w-5" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9"
           aria-label="Open menu"
           onClick={() => setMobileOpen(true)}
         >
@@ -139,7 +157,25 @@ export function AppSidebar({
             LeadFlow AI
           </span>
         </Link>
-        <div className="flex-1 overflow-y-auto p-3">{renderNav()}</div>
+        <div className="flex-1 overflow-y-auto p-3">
+          <Button
+            variant="ghost"
+            className="mb-1 h-9 w-full justify-between border border-sidebar-border px-3 text-sm font-normal text-muted-foreground hover:bg-accent hover:text-foreground"
+            onClick={() => setPaletteOpen(true)}
+          >
+            <span className="flex items-center gap-2">
+              <Search className="h-4 w-4" />
+              Search
+            </span>
+            <kbd
+              suppressHydrationWarning
+              className="rounded border border-sidebar-border bg-background px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+            >
+              {paletteHint}
+            </kbd>
+          </Button>
+          {renderNav()}
+        </div>
         <div className="border-t border-sidebar-border p-3">
           <div className="flex items-center gap-3 px-1">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
@@ -165,6 +201,8 @@ export function AppSidebar({
           </div>
         </div>
       </aside>
+
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
     </>
   );
 }
