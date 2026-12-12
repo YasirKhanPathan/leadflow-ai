@@ -1,5 +1,7 @@
 "use client";
 
+import { CalendarClockIcon } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { CreateFollowUpDialog } from "@/components/follow-ups/create-follow-up-dialog";
 import { FollowUpItem } from "@/components/follow-ups/follow-up-item";
 import type { FollowUpRow } from "@/lib/queries/follow-ups";
@@ -21,9 +23,12 @@ export function LeadFollowUps({
       </div>
 
       {open.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm italic text-muted-foreground">
-          No open follow-ups — add one to remember this lead.
-        </p>
+        <EmptyState
+          icon={CalendarClockIcon}
+          title="No open follow-ups"
+          description="Add one to remember this lead."
+          className="border-none py-6"
+        />
       ) : (
         <div className="space-y-2">
           {open.map((row) => (

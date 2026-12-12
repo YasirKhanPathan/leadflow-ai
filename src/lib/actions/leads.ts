@@ -161,5 +161,6 @@ export async function updateLeadStatus(input: {
 
   revalidatePath("/pipeline");
   revalidatePath("/leads");
+  revalidatePath(`/leads/${parsed.data.id}`);
   return {};
 }

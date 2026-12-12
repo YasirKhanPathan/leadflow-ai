@@ -1,6 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import {
+  AlarmClockIcon,
+  CalendarClockIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  type LucideIcon,
+} from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { FollowUpItem } from "@/components/follow-ups/follow-up-item";
 import type { FollowUpCounts, FollowUpRow } from "@/lib/queries/follow-ups";
 
@@ -13,11 +21,17 @@ const TABS = [
 
 export type FollowUpTab = (typeof TABS)[number]["key"];
 
-const EMPTY_MESSAGES: Record<FollowUpTab, string> = {
-  overdue: "Nothing overdue — nice.",
-  today: "Nothing due today.",
-  upcoming: "No upcoming follow-ups — create one from a lead.",
-  completed: "No completed follow-ups yet.",
+const EMPTY_STATES: Record<
+  FollowUpTab,
+  { icon: LucideIcon; title: string }
+> = {
+  overdue: { icon: AlarmClockIcon, title: "Nothing overdue — nice." },
+  today: { icon: CalendarClockIcon, title: "Nothing due today." },
+  upcoming: {
+    icon: ClockIcon,
+    title: "No upcoming follow-ups — create one from a lead.",
+  },
+  completed: { icon: CheckCircleIcon, title: "No completed follow-ups yet." },
 };
 
 export function FollowUpsBoard({
@@ -78,9 +92,7 @@ export function FollowUpsBoard({
 
       <div role="tabpanel" aria-label={TABS.find((t) => t.key === tab)?.label}>
         {rows.length === 0 ? (
-          <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-            {EMPTY_MESSAGES[tab]}
-          </p>
+          <EmptyState icon={EMPTY_STATES[tab].icon} title={EMPTY_STATES[tab].title} />
         ) : (
           <div className="space-y-2">
             {rows.map((row) => (

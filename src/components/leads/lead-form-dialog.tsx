@@ -266,27 +266,41 @@ function LeadFormContent({
 export function LeadFormDialog({
   lead,
   triggerLabel,
+  open,
+  onOpenChange,
+  hideTrigger,
 }: {
   lead?: LeadRow;
   triggerLabel?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
+
+  function handleOpenChange(next: boolean) {
+    if (open === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        render={
-          <Button
-            variant={lead ? "ghost" : "default"}
-            size={lead ? "xs" : "default"}
-          />
-        }
-      >
-        {lead ? "Edit" : (triggerLabel ?? "Add Lead")}
-      </DialogTrigger>
-      {open ? (
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      {!hideTrigger ? (
+        <DialogTrigger
+          render={
+            <Button
+              variant={lead ? "ghost" : "default"}
+              size={lead ? "xs" : "default"}
+            />
+          }
+        >
+          {lead ? "Edit" : (triggerLabel ?? "Add Lead")}
+        </DialogTrigger>
+      ) : null}
+      {isOpen ? (
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-          <LeadFormContent lead={lead} onClose={() => setOpen(false)} />
+          <LeadFormContent lead={lead} onClose={() => handleOpenChange(false)} />
         </DialogContent>
       ) : null}
     </Dialog>

@@ -13,9 +13,27 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteLead } from "@/lib/actions/leads";
 
-export function DeleteLeadButton({ id, name }: { id: string; name: string }) {
-  const [open, setOpen] = useState(false);
+export function DeleteLeadButton({
+  id,
+  name,
+  open,
+  onOpenChange,
+  hideTrigger,
+}: {
+  id: string;
+  name: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
   const [isPending, startTransition] = useTransition();
+
+  function handleOpenChange(next: boolean) {
+    if (open === undefined) setInternalOpen(next);
+    onOpenChange?.(next);
+  }
 
   function handleDelete() {
     startTransition(async () => {
@@ -25,15 +43,17 @@ export function DeleteLeadButton({ id, name }: { id: string; name: string }) {
         return;
       }
       toast.success("Lead deleted");
-      setOpen(false);
+      handleOpenChange(false);
     });
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" size="xs" onClick={() => setOpen(true)}>
-        Delete
-      </Button>
+    <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
+      {!hideTrigger ? (
+        <Button variant="ghost" size="xs" onClick={() => handleOpenChange(true)}>
+          Delete
+        </Button>
+      ) : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete lead?</AlertDialogTitle>
@@ -42,7 +62,7 @@ export function DeleteLeadButton({ id, name }: { id: string; name: string }) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             Cancel
           </Button>
           <Button

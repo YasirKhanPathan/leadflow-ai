@@ -6,10 +6,18 @@ import { LeadsHeader } from "@/components/leads/header";
 import { LeadFormDialog } from "@/components/leads/lead-form-dialog";
 import { LeadPagination } from "@/components/leads/pagination";
 import { LeadsTable } from "@/components/leads/leads-table";
+import { EmptyState } from "@/components/empty-state";
+import { SearchXIcon, UserPlusIcon } from "lucide-react";
 import type { LeadRow } from "@/components/leads/types";
 import { requireAuth } from "@/lib/auth";
 import { countLeads, getLeads, PAGE_SIZE } from "@/lib/queries/leads";
-import { leadFilterSchema } from "@/lib/validations/lead";
+import { leadFilterSchema, type LeadFilters } from "@/lib/validations/lead";
+
+const DEFAULT_FILTERS: LeadFilters = {
+  page: 1,
+  sort: "createdAt",
+  order: "desc",
+};
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -25,12 +33,12 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
   const user = await requireAuth();
   const parsedFilters = leadFilterSchema.safeParse(await searchParams);
-  const filters = parsedFilters.success ? parsedFilters.data : { page: 1 };
+  const filters = parsedFilters.success ? parsedFilters.data : DEFAULT_FILTERS;
   const organizationId = user.organizationId;
 
   const [filteredTotal, allTotal, leads] = await Promise.all([
     countLeads({ organizationId, filters }),
-    countLeads({ organizationId, filters: { page: 1 } }),
+    countLeads({ organizationId, filters: { ...DEFAULT_FILTERS } }),
     getLeads({ organizationId, filters }),
   ]);
 
@@ -60,6 +68,10 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
   if (filters.status) filterParams.set("status", filters.status);
   if (filters.source) filterParams.set("source", filters.source);
   if (filters.priority) filterParams.set("priority", filters.priority);
+  if (filters.sort !== "createdAt" || filters.order !== "desc") {
+    filterParams.set("sort", filters.sort);
+    filterParams.set("order", filters.order);
+  }
   const filterQuery = filterParams.toString();
   const basePath = filterQuery ? `/leads?${filterQuery}` : "/leads";
 
@@ -68,18 +80,22 @@ export default async function LeadsPage({ searchParams }: PageProps<"/leads">) {
       <LeadsHeader />
       <FilterBar />
       {allTotal === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed py-16 text-center">
-          <h2 className="text-lg font-semibold">No leads yet</h2>
-          <LeadFormDialog triggerLabel="Add your first lead" />
-        </div>
+        <EmptyState
+          icon={UserPlusIcon}
+          title="No leads yet"
+          description="Add your first lead to start tracking prospects."
+          action={<LeadFormDialog triggerLabel="Add your first lead" />}
+        />
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed py-16 text-center">
-          <h2 className="text-lg font-semibold">No leads match your filters</h2>
-          <ClearFiltersButton />
-        </div>
+        <EmptyState
+          icon={SearchXIcon}
+          title="No leads match your filters"
+          description="Try adjusting your search or clearing the filters."
+          action={<ClearFiltersButton />}
+        />
       ) : (
         <>
-          <LeadsTable rows={rows} />
+          <LeadsTable rows={rows} sort={filters.sort} order={filters.order} />
           <LeadPagination
             currentPage={currentPage}
             totalPages={totalPages}

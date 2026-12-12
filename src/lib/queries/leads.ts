@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { LeadFilters } from "@/lib/validations/lead";
+import type { LeadFilters, LeadSortDirection, LeadSortField } from "@/lib/validations/lead";
 
 export const PAGE_SIZE = 10;
 
@@ -30,11 +30,15 @@ function buildWhere({ organizationId, filters }: LeadQueryParams): Prisma.LeadWh
   return where;
 }
 
+function buildOrderBy(sort: LeadSortField, order: LeadSortDirection): Prisma.LeadOrderByWithRelationInput[] {
+  return [{ [sort]: order }, { createdAt: "desc" }];
+}
+
 export async function getLeads({ organizationId, filters }: LeadQueryParams) {
   const page = filters.page;
   return prisma.lead.findMany({
     where: buildWhere({ organizationId, filters }),
-    orderBy: { createdAt: "desc" },
+    orderBy: buildOrderBy(filters.sort, filters.order),
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
   });
@@ -58,4 +62,31 @@ export async function getPipelineLeads(organizationId: string) {
       createdAt: true,
     },
   });
+}
+
+export async function getSentEmailsForLead(options: {
+  organizationId: string;
+  leadId: string;
+}) {
+  const { organizationId, leadId } = options;
+  const emails = await prisma.sentEmail.findMany({
+    where: { organizationId, leadId },
+    orderBy: { sentAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      to: true,
+      subject: true,
+      sentAt: true,
+      trigger: true,
+      followUpId: true,
+    },
+  });
+  return emails.map((email) => ({
+    id: email.id,
+    to: email.to,
+    subject: email.subject,
+    sentAt: email.sentAt.toISOString(),
+    trigger: email.trigger,
+  }));
 }

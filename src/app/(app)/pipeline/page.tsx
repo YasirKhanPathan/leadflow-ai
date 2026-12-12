@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ListChecksIcon } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
 import { BoardView } from "@/components/pipeline/board-view";
 import { ListView } from "@/components/pipeline/list-view";
 import type { PipelineLead } from "@/components/pipeline/types";
@@ -35,15 +37,19 @@ export default async function PipelinePage({
         <ViewToggle view={view} />
       </div>
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed py-16 text-center">
-          <h2 className="text-lg font-semibold">No leads yet</h2>
-          <Link
-            href="/leads"
-            className={buttonVariants({ variant: "default", size: "sm" })}
-          >
-            Add your first lead
-          </Link>
-        </div>
+        <EmptyState
+          icon={ListChecksIcon}
+          title="No leads yet"
+          description="Add your first lead to start building your pipeline."
+          action={
+            <Link
+              href="/leads"
+              className={buttonVariants({ variant: "default", size: "sm" })}
+            >
+              Add your first lead
+            </Link>
+          }
+        />
       ) : view === "list" ? (
         <ListView leads={rows} />
       ) : (

@@ -45,8 +45,21 @@ export const leadFilterSchema = z.object({
   status: z.nativeEnum(LeadStatus).optional().catch(undefined),
   source: z.nativeEnum(LeadSource).optional().catch(undefined),
   priority: z.nativeEnum(Priority).optional().catch(undefined),
+  sort: z.enum(["name", "createdAt", "budget", "priority", "status"]).catch("createdAt"),
+  order: z.enum(["asc", "desc"]).catch("desc"),
   page: z.coerce.number().int().min(1).catch(1),
 });
+
+export const LEAD_SORT_FIELDS = [
+  "name",
+  "createdAt",
+  "budget",
+  "priority",
+  "status",
+] as const;
+
+export type LeadSortField = (typeof LEAD_SORT_FIELDS)[number];
+export type LeadSortDirection = "asc" | "desc";
 
 export type LeadInput = z.infer<typeof leadSchema>;
 export type LeadFilters = z.infer<typeof leadFilterSchema>;
